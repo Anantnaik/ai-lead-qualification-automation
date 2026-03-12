@@ -1,0 +1,420 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intelligence",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1552,
+        -16
+      ],
+      "id": "c7af91fe-f463-44c6-9b13-b130f88cbc47",
+      "name": "Webhook",
+      "webhookId": "a94f8e3c-8f3e-4831-a3ba-f42ec142001a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc5c0659-4a29-469c-bef2-576596f3f305",
+              "name": "company_name",
+              "value": "={{$json.body.company_name}}",
+              "type": "string"
+            },
+            {
+              "id": "6c2b2993-e79f-4cff-93ea-1e2f952c211a",
+              "name": "website",
+              "value": "={{$json.body.website}}",
+              "type": "string"
+            },
+            {
+              "id": "85645add-0c7b-483a-86e7-a5a6c7ee02e4",
+              "name": "about_page",
+              "value": "={{$json[\"body\"][\"website\"] + \"/about\"}}",
+              "type": "string"
+            },
+            {
+              "id": "8067c037-cdf3-44f2-b70a-f373d05a08eb",
+              "name": "services_page",
+              "value": "={{$json[\"body\"][\"website\"] + \"/services\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1408,
+        -16
+      ],
+      "id": "8ea24924-f5bc-4a8e-abec-43371cb78ebf",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n \"result\": \"LOW VALUE LEAD\",\n \"action\": \"Store in database\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        48
+      ],
+      "id": "9138bf3b-bf50-40b8-a58e-5d9079e19066",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "website_text",
+              "cssSelector": "body"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -1040,
+        -16
+      ],
+      "id": "3e0d25e3-1b3d-4a33-bb8d-612648b6ee43",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.website}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1184,
+        -16
+      ],
+      "id": "a518fa0e-17b2-4dc1-a015-cb3b8d67e429",
+      "name": "HTTP Request(Website)"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1024,
+        -144
+      ],
+      "id": "42313eea-e444-423f-8948-c23c51029d63",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a B2B sales intelligence analyst.\n\nAnalyze the following company data.\n\nCompany Name:\n{{$json.company_name}}\n\nWebsite:\n{{$json.website}}\n\nWebsite Content:\n{{$json.website_text}}\n\nTasks:\n\n1. Identify the industry\n2. Estimate company size (Startup, Small, Mid-Market, Enterprise)\n3. Identify the top 3 operational pain points\n4. Estimate the need for AI automation\n5. Provide a lead score from 0–100\n6. Write a short company summary\n\nReturn JSON in this format:\n\n{\n \"industry\":\"\",\n \"company_size\":\"\",\n \"pain_points\":[],\n \"lead_score\":0,\n \"summary\":\"\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -864,
+        -16
+      ],
+      "id": "44c82866-2826-46da-b561-dd8b52a16fe5",
+      "name": "AI Company Analysis",
+      "credentials": {
+        "openAiApi": {
+          "id": "0XGjppyHODgIjTtg",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5ede88ae-a54d-4d29-91ed-f2c7ad01a3ba",
+              "name": "ai_result",
+              "value": "={{$json.output[0].content[0].text}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -576,
+        -16
+      ],
+      "id": "ac282408-fbbb-4e0c-b9df-967bdebf7b36",
+      "name": "Parse AI Output"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.ai_result\n  .replace(\"```json\",\"\")\n  .replace(\"```\",\"\")\n  .trim();\n\nreturn [{ json: JSON.parse(text) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        -16
+      ],
+      "id": "fb636c4f-680b-49db-86d5-125cab64ca01",
+      "name": "Parse JSON"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "50cbce3e-68b8-4aec-967e-dfe7b04e751b",
+              "leftValue": "={{$json.lead_score}}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -16,
+        -16
+      ],
+      "id": "8258329c-5a00-4f48-97f6-7449f0bc49b9",
+      "name": "Lead Score Decision"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "sales-alerts",
+          "mode": "name"
+        },
+        "text": "=🔥 High Value Lead Detected  Company: {{$json.company_name}}  \nIndustry: {{$json.industry}}  \nLead Score: {{$json.lead_score}}  \nPain Points: {{$json.pain_points}}  \nSummary: {{$json.summary}}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        176,
+        -112
+      ],
+      "id": "4e204914-f436-49c1-ba99-ee593e07c26b",
+      "name": "Send a message",
+      "webhookId": "120d4542-0d5f-45fa-85c1-d8effb9d852b",
+      "credentials": {
+        "slackApi": {
+          "id": "XNxQC9awSNmvVrht",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -208,
+        -16
+      ],
+      "id": "e08b248c-1ba8-4745-a6f7-0ae51d1b35c9",
+      "name": "Merge1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request(Website)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request(Website)": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Company Analysis": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Company Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Score Decision": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Lead Score Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8e6491a5-d13c-44d5-a999-a075a8a3b3ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bc664105e998f70dd126e00cc0d23747d5eea3cf68fa181abd4090be216f2066"
+  },
+  "id": "W7xr034MNa50N2VC",
+  "tags": []
+}
